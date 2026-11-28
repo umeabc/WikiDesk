@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WikiDesk.App/WikiDesk.App.csproj" />
+    <Project Path="src/WikiDesk.Core/WikiDesk.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/WikiDesk.Tests/WikiDesk.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,500 @@
+﻿<Window x:Class="WikiDesk.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:avalon="http://icsharpcode.net/sharpdevelop/avalonedit"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        xmlns:i18n="clr-namespace:WikiDesk.Core.I18n;assembly=WikiDesk.Core"
+        Title="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[App_Title]}"
+        Width="1360" Height="860" MinWidth="920" MinHeight="580"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource WindowBgBrush}"
+        Foreground="{DynamicResource PrimaryFgBrush}"
+        FontFamily="{StaticResource UiFontFamily}"
+        AllowDrop="True"
+        Drop="Window_Drop"
+        Closing="Window_Closing">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="28" />
+        </Grid.RowDefinitions>
+
+        <!-- 1. Native Menu Bar -->
+        <Menu Grid.Row="0"
+              Background="{DynamicResource HeaderBgBrush}"
+              Foreground="{DynamicResource PrimaryFgBrush}"
+              FontFamily="{StaticResource UiFontFamily}"
+              FontSize="13"
+              Padding="4,2">
+            <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_File]}">
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_New]}" InputGestureText="Ctrl+N" Click="NewTab_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_Open]}" InputGestureText="Ctrl+O" Click="OpenFile_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_OpenFolder]}" Click="OpenFolder_Click" />
+                <Separator />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_Save]}" InputGestureText="Ctrl+S" Click="SaveFile_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_SaveAs]}" InputGestureText="Ctrl+Shift+S" Click="SaveFileAs_Click" />
+                <Separator />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_ImportConvert]}" Click="OpenImportDialog_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_ExportHtml]}" Click="ExportHtml_Click" />
+                <Separator />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_CloseTab]}" InputGestureText="Ctrl+W" Click="CloseActiveTab_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_Exit]}" Click="Exit_Click" />
+            </MenuItem>
+
+            <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_Edit]}">
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_Undo]}" InputGestureText="Ctrl+Z" Click="Undo_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_Redo]}" InputGestureText="Ctrl+Y" Click="Redo_Click" />
+                <Separator />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_Cut]}" InputGestureText="Ctrl+X" Click="Cut_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_Copy]}" InputGestureText="Ctrl+C" Click="Copy_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_Paste]}" InputGestureText="Ctrl+V" Click="PastePlain_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_SmartPaste]}" InputGestureText="Ctrl+Shift+V" Click="SmartPaste_Click" />
+                <Separator />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_FindReplace]}" InputGestureText="Ctrl+F" Click="ToggleFindBar_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_SelectAll]}" InputGestureText="Ctrl+A" Click="SelectAll_Click" />
+            </MenuItem>
+
+            <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_Insert]}">
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_Heading2]}" Click="InsertH2_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_Heading3]}" Click="InsertH3_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_Heading4]}" Click="InsertH4_Click" />
+                <Separator />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_Bold]}" InputGestureText="Ctrl+B" Click="InsertBold_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_Italic]}" InputGestureText="Ctrl+I" Click="InsertItalic_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_Underline]}" Click="InsertUnderline_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_Strike]}" Click="InsertStrike_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_Code]}" Click="InsertCode_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_Nowiki]}" Click="InsertNowiki_Click" />
+                <Separator />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_InternalLink]}" InputGestureText="Ctrl+K" Click="InsertInternalLink_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_ExternalLink]}" Click="InsertExternalLink_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_ImageFile]}" Click="InsertImage_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_Reference]}" Click="InsertRef_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_ReferencesList]}" Click="InsertRefList_Click" />
+                <Separator />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_BulletList]}" Click="InsertBullet_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_NumberList]}" Click="InsertNumber_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_Category]}" Click="InsertCategory_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_Redirect]}" Click="InsertRedirect_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_Comment]}" Click="InsertComment_Click" />
+                <Separator />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_VisualTable]}" InputGestureText="Ctrl+T" Click="OpenTableEditor_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_TemplateHelper]}" InputGestureText="Ctrl+J" Click="OpenTemplateHelper_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_PageTemplates]}" InputGestureText="Ctrl+Shift+T" Click="OpenPageTemplates_Click" />
+            </MenuItem>
+
+            <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_Wiki]}">
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_WikiManager]}" InputGestureText="Ctrl+M" Click="OpenWikiSync_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_WikiPull]}" Click="OpenWikiPull_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_WikiPush]}" Click="OpenWikiPush_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_PageTemplates]}" InputGestureText="Ctrl+Shift+T" Click="OpenRemotePageTemplates_Click" />
+                <Separator />
+                <MenuItem x:Name="MenuServerPreview"
+                          Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_WikiServerPreview]}"
+                          IsCheckable="True"
+                          Click="ToggleServerPreview_Click" />
+            </MenuItem>
+
+            <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_View]}">
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_ViewSplit]}" Click="ViewSplit_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_ViewEditorOnly]}" Click="ViewEditorOnly_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_ViewPreviewOnly]}" Click="ViewPreviewOnly_Click" />
+                <Separator />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_ToggleSidebar]}" Click="ToggleSidebar_Click" />
+                <MenuItem x:Name="MenuWordWrap"
+                          Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_WordWrap]}"
+                          IsCheckable="True" IsChecked="True"
+                          Click="ToggleWordWrap_Click" />
+                <MenuItem x:Name="MenuSyncScroll"
+                          Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_SyncScroll]}"
+                          IsCheckable="True" IsChecked="True"
+                          Click="ToggleSyncScroll_Click" />
+                <MenuItem x:Name="MenuDarkTheme"
+                          Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_DarkTheme]}"
+                          IsCheckable="True"
+                          Click="ToggleTheme_Click" />
+                <Separator />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_ZoomIn]}" InputGestureText="Ctrl++" Click="ZoomIn_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_ZoomOut]}" InputGestureText="Ctrl+-" Click="ZoomOut_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_ZoomReset]}" InputGestureText="Ctrl+0" Click="ZoomReset_Click" />
+            </MenuItem>
+
+            <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_Language]}">
+                <MenuItem x:Name="MenuLangEn" Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Lang_En]}" Click="SwitchLangEn_Click" />
+                <MenuItem x:Name="MenuLangZh" Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Lang_ZhCn]}" Click="SwitchLangZh_Click" />
+                <MenuItem x:Name="MenuLangJa" Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Lang_Ja]}" Click="SwitchLangJa_Click" />
+            </MenuItem>
+
+            <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_Help]}">
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_LoadSample]}" Click="LoadSampleGuide_Click" />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_Shortcuts]}" Click="ShowShortcuts_Click" />
+                <Separator />
+                <MenuItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Menu_About]}" Click="ShowAbout_Click" />
+            </MenuItem>
+        </Menu>
+
+        <!-- 2. Formatting & Workflow Toolbar -->
+        <Border Grid.Row="1"
+                Background="{DynamicResource ToolbarBgBrush}"
+                BorderBrush="{DynamicResource BorderBrushKey}"
+                BorderThickness="0,1,0,1"
+                Padding="6,4">
+            <WrapPanel VerticalAlignment="Center">
+                <Button Style="{StaticResource ToolbarButtonStyle}" Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Tb_New]}" ToolTip="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Tip_New]}" Click="NewTab_Click" />
+                <Button Style="{StaticResource ToolbarButtonStyle}" Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Tb_Open]}" ToolTip="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Tip_Open]}" Click="OpenFile_Click" />
+                <Button Style="{StaticResource ToolbarButtonStyle}" Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Tb_Save]}" ToolTip="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Tip_Save]}" Click="SaveFile_Click" />
+
+                <Rectangle Width="1" Height="18" Fill="{DynamicResource BorderBrushKey}" Margin="6,2" />
+
+                <Button Style="{StaticResource ToolbarButtonStyle}" FontWeight="Bold" Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Tb_Bold]}" ToolTip="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Tip_Bold]}" Click="InsertBold_Click" />
+                <Button Style="{StaticResource ToolbarButtonStyle}" FontStyle="Italic" Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Tb_Italic]}" ToolTip="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Tip_Italic]}" Click="InsertItalic_Click" />
+                <Button Style="{StaticResource ToolbarButtonStyle}" Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Tb_Strike]}" Click="InsertStrike_Click" />
+                <Button Style="{StaticResource ToolbarButtonStyle}" Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Tb_Code]}" Click="InsertCode_Click" />
+                <Button Style="{StaticResource ToolbarButtonStyle}" Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Tb_Nowiki]}" Click="InsertNowiki_Click" />
+
+                <Rectangle Width="1" Height="18" Fill="{DynamicResource BorderBrushKey}" Margin="6,2" />
+
+                <Button Style="{StaticResource ToolbarButtonStyle}" FontWeight="SemiBold" Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Tb_H2]}" Click="InsertH2_Click" />
+                <Button Style="{StaticResource ToolbarButtonStyle}" FontWeight="SemiBold" Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Tb_H3]}" Click="InsertH3_Click" />
+                <Button Style="{StaticResource ToolbarButtonStyle}" Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Tb_WikiLink]}" Click="InsertInternalLink_Click" />
+                <Button Style="{StaticResource ToolbarButtonStyle}" Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Tb_ExtLink]}" Click="InsertExternalLink_Click" />
+                <Button Style="{StaticResource ToolbarButtonStyle}" Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Tb_File]}" Click="InsertImage_Click" />
+                <Button Style="{StaticResource ToolbarButtonStyle}" Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Tb_Ref]}" Click="InsertRef_Click" />
+
+                <Rectangle Width="1" Height="18" Fill="{DynamicResource BorderBrushKey}" Margin="6,2" />
+
+                <Button Style="{StaticResource ToolbarButtonStyle}" FontWeight="SemiBold"
+                        Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Tb_Table]}"
+                        ToolTip="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Tip_Table]}"
+                        Click="OpenTableEditor_Click" />
+                <Button Style="{StaticResource ToolbarButtonStyle}"
+                        Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Tb_SmartPaste]}"
+                        ToolTip="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Tip_SmartPaste]}"
+                        Click="SmartPaste_Click" />
+                <Button Style="{StaticResource ToolbarButtonStyle}"
+                        Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Tb_Template]}"
+                        ToolTip="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Tip_Template]}"
+                        Click="OpenTemplateHelper_Click" />
+                <Button Style="{StaticResource ToolbarButtonStyle}"
+                        Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Tb_PageTemplates]}"
+                        ToolTip="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Tip_PageTemplates]}"
+                        Click="OpenPageTemplates_Click" />
+                <Button Style="{StaticResource ToolbarButtonStyle}"
+                        Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Tb_Import]}"
+                        ToolTip="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Tip_Import]}"
+                        Click="OpenImportDialog_Click" />
+
+                <Rectangle Width="1" Height="18" Fill="{DynamicResource BorderBrushKey}" Margin="6,2" />
+
+                <Button Style="{StaticResource PrimaryButtonStyle}" Padding="10,3" Margin="2,0"
+                        Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Tb_WikiSync]}"
+                        ToolTip="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Tip_WikiSync]}"
+                        Click="OpenWikiSync_Click" />
+                <Button Style="{StaticResource ToolbarButtonStyle}" Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Tb_Theme]}" Click="ToggleTheme_Click" />
+            </WrapPanel>
+        </Border>
+
+        <!-- 3. Main Workspace Area: Left Sidebar + Multi-Tab Split Editor/Preview -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="SidebarCol" Width="255" MinWidth="0" />
+                <ColumnDefinition Width="5" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Left Sidebar (Explorer / Outline / Snippets) -->
+            <Border Grid.Column="0"
+                    Background="{DynamicResource SurfaceBgBrush}"
+                    BorderBrush="{DynamicResource BorderBrushKey}"
+                    BorderThickness="0,0,1,0">
+                <TabControl Background="Transparent" BorderThickness="0" Padding="4">
+                    <!-- Files Tab -->
+                    <TabItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Side_Explorer]}">
+                        <Grid Margin="4">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,6">
+                                <Button Style="{StaticResource SecondaryButtonStyle}" Padding="8,3" Margin="0,0,4,0"
+                                        Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Side_OpenFolderBtn]}"
+                                        Click="OpenFolder_Click" />
+                                <Button Style="{StaticResource SecondaryButtonStyle}" Padding="8,3"
+                                        Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Side_RefreshBtn]}"
+                                        Click="RefreshFolder_Click" />
+                            </StackPanel>
+                            <TextBox x:Name="FolderFilterBox" Grid.Row="1" Margin="0,0,0,6" Padding="5,3"
+                                     Background="{DynamicResource InputBgBrush}"
+                                     Foreground="{DynamicResource PrimaryFgBrush}"
+                                     BorderBrush="{DynamicResource BorderBrushKey}"
+                                     TextChanged="FolderFilterBox_TextChanged" />
+                            <ListBox x:Name="FolderFilesList" Grid.Row="2"
+                                     Background="Transparent"
+                                     Foreground="{DynamicResource PrimaryFgBrush}"
+                                     BorderBrush="{DynamicResource BorderBrushKey}"
+                                     MouseDoubleClick="FolderFilesList_MouseDoubleClick" />
+                        </Grid>
+                    </TabItem>
+
+                    <!-- Outline Tab -->
+                    <TabItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Side_Outline]}">
+                        <Grid Margin="4">
+                            <ListBox x:Name="OutlineList"
+                                     Background="Transparent"
+                                     Foreground="{DynamicResource PrimaryFgBrush}"
+                                     BorderThickness="0"
+                                     DisplayMemberPath="IndentedDisplay"
+                                     SelectionChanged="OutlineList_SelectionChanged" />
+                        </Grid>
+                    </TabItem>
+
+                    <!-- Page Templates Tab -->
+                    <TabItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Side_Templates]}">
+                        <Grid Margin="4">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <ListBox x:Name="PageTemplatesSidebarList" Grid.Row="0"
+                                     Background="Transparent"
+                                     Foreground="{DynamicResource PrimaryFgBrush}"
+                                     BorderBrush="{DynamicResource BorderBrushKey}"
+                                     DisplayMemberPath="SummaryDisplay"
+                                     SelectionChanged="PageTemplatesSidebarList_SelectionChanged"
+                                     MouseDoubleClick="PageTemplatesSidebarList_MouseDoubleClick" />
+                            <WrapPanel Grid.Row="1" Margin="0,6,0,0">
+                                <Button Style="{StaticResource SecondaryButtonStyle}" Padding="8,3" Margin="0,0,4,2"
+                                        Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Side_EditTemplate]}"
+                                        Click="EditSidebarTemplate_Click" />
+                                <Button Style="{StaticResource SecondaryButtonStyle}" Padding="8,3" Margin="0,0,4,2"
+                                        Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Side_InspectTemplates]}"
+                                        Click="OpenPageTemplates_Click" />
+                            </WrapPanel>
+                        </Grid>
+                    </TabItem>
+
+                    <!-- Snippets Tab -->
+                    <TabItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Side_Snippets]}">
+                        <Grid Margin="4">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <ListBox x:Name="SnippetsList" Grid.Row="0"
+                                     Background="Transparent"
+                                     Foreground="{DynamicResource PrimaryFgBrush}"
+                                     BorderBrush="{DynamicResource BorderBrushKey}"
+                                     DisplayMemberPath="Name"
+                                     MouseDoubleClick="SnippetsList_MouseDoubleClick" />
+                            <WrapPanel Grid.Row="1" Margin="0,6,0,0">
+                                <Button Style="{StaticResource SecondaryButtonStyle}" Padding="8,3" Margin="0,0,4,2"
+                                        Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Side_InsertSnippet]}"
+                                        Click="InsertSelectedSnippet_Click" />
+                                <Button Style="{StaticResource SecondaryButtonStyle}" Padding="8,3" Margin="0,0,4,2"
+                                        Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Side_DeleteSnippet]}"
+                                        Click="DeleteSelectedSnippet_Click" />
+                            </WrapPanel>
+                        </Grid>
+                    </TabItem>
+                </TabControl>
+            </Border>
+
+            <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Stretch" Background="{DynamicResource WindowBgBrush}" />
+
+            <!-- Center Workspace -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="34" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- Document Tab Strip -->
+                <Border Grid.Row="0"
+                        Background="{DynamicResource HeaderBgBrush}"
+                        BorderBrush="{DynamicResource BorderBrushKey}"
+                        BorderThickness="0,0,0,1">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource ToolbarButtonStyle}"
+                                Content=" + " FontWeight="Bold" FontSize="14" Margin="4,2"
+                                Click="NewTab_Click" />
+                        <ListBox x:Name="TabsStrip"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                 ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                                 SelectionChanged="TabsStrip_SelectionChanged">
+                            <ListBox.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ListBox.ItemsPanel>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" Margin="2,1">
+                                        <TextBlock Text="{Binding TabHeader}"
+                                                   Foreground="{DynamicResource PrimaryFgBrush}"
+                                                   VerticalAlignment="Center"
+                                                   Margin="4,0,6,0" />
+                                        <Button Content="×"
+                                                Tag="{Binding}"
+                                                Padding="4,0"
+                                                FontSize="12"
+                                                Background="Transparent"
+                                                Foreground="{DynamicResource SecondaryFgBrush}"
+                                                BorderThickness="0"
+                                                Cursor="Hand"
+                                                Click="TabCloseBtn_Click" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </Border>
+
+                <!-- Inline Find & Replace Bar (Collapsible) -->
+                <Border x:Name="FindReplaceBar" Grid.Row="1"
+                        Visibility="Collapsed"
+                        Background="{DynamicResource ToolbarBgBrush}"
+                        BorderBrush="{DynamicResource BorderBrushKey}"
+                        BorderThickness="0,0,0,1"
+                        Padding="8,5">
+                    <WrapPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Find_Label]}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                        <TextBox x:Name="FindBox" Width="180" Padding="4,2" Margin="0,0,6,0"
+                                 Background="{DynamicResource InputBgBrush}"
+                                 Foreground="{DynamicResource PrimaryFgBrush}"
+                                 BorderBrush="{DynamicResource BorderBrushKey}"
+                                 KeyDown="FindBox_KeyDown"
+                                 TextChanged="FindBox_TextChanged" />
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Padding="7,2" Margin="0,0,4,0"
+                                Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Find_Next]}" Click="FindNext_Click" />
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Padding="7,2" Margin="0,0,8,0"
+                                Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Find_Prev]}" Click="FindPrev_Click" />
+
+                        <TextBlock Text="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Replace_Label]}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                        <TextBox x:Name="ReplaceBox" Width="160" Padding="4,2" Margin="0,0,6,0"
+                                 Background="{DynamicResource InputBgBrush}"
+                                 Foreground="{DynamicResource PrimaryFgBrush}"
+                                 BorderBrush="{DynamicResource BorderBrushKey}" />
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Padding="7,2" Margin="0,0,4,0"
+                                Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Find_Replace]}" Click="ReplaceCurrent_Click" />
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Padding="7,2" Margin="0,0,8,0"
+                                Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Find_ReplaceAll]}" Click="ReplaceAll_Click" />
+
+                        <CheckBox x:Name="FindRegexCheck" VerticalAlignment="Center" Margin="4,0"
+                                  Foreground="{DynamicResource PrimaryFgBrush}"
+                                  Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Find_Regex]}"
+                                  Checked="FindOptions_Changed" Unchecked="FindOptions_Changed" />
+                        <CheckBox x:Name="FindCaseCheck" VerticalAlignment="Center" Margin="4,0,8,0"
+                                  Foreground="{DynamicResource PrimaryFgBrush}"
+                                  Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Find_MatchCase]}"
+                                  Checked="FindOptions_Changed" Unchecked="FindOptions_Changed" />
+                        <TextBlock x:Name="FindMatchesLabel" VerticalAlignment="Center" Margin="4,0,8,0" Foreground="{DynamicResource SecondaryFgBrush}" />
+                        <Button Style="{StaticResource ToolbarButtonStyle}" Content="✕" Padding="5,1" Click="CloseFindBar_Click" />
+                    </WrapPanel>
+                </Border>
+
+                <!-- Split Editor + Live Preview -->
+                <Grid Grid.Row="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition x:Name="EditorPaneCol" Width="*" />
+                        <ColumnDefinition x:Name="SplitHandleCol" Width="5" />
+                        <ColumnDefinition x:Name="PreviewPaneCol" Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Wikitext Source Pane -->
+                    <Grid Grid.Column="0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="26" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <Border Grid.Row="0" Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource BorderBrushKey}" BorderThickness="0,0,0,1" Padding="10,0">
+                            <TextBlock Text="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Pane_Wikitext]}"
+                                       VerticalAlignment="Center" FontSize="11" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource SecondaryFgBrush}" />
+                        </Border>
+                        <avalon:TextEditor x:Name="WikiEditor"
+                                           Grid.Row="1"
+                                           FontFamily="{StaticResource MonoFontFamily}"
+                                           FontSize="14"
+                                           ShowLineNumbers="True"
+                                           WordWrap="True"
+                                           Background="{DynamicResource EditorBgBrush}"
+                                           Foreground="{DynamicResource PrimaryFgBrush}"
+                                           Padding="6"
+                                           TextChanged="WikiEditor_TextChanged" />
+                    </Grid>
+
+                    <GridSplitter x:Name="CenterSplitter" Grid.Column="1" Width="5" HorizontalAlignment="Stretch" Background="{DynamicResource WindowBgBrush}" />
+
+                    <!-- Live Preview Pane -->
+                    <Grid Grid.Column="2">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="26" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <Border Grid.Row="0" Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource BorderBrushKey}" BorderThickness="0,0,0,1" Padding="10,0">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock x:Name="PreviewModeBadge"
+                                               Text="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Preview_LocalMode]}"
+                                               FontSize="11" Foreground="{DynamicResource SecondaryFgBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <Button Style="{StaticResource ToolbarButtonStyle}" Padding="6,1" FontSize="11"
+                                            Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Preview_Refresh]}"
+                                            Click="ForceRefreshPreview_Click" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Pane_Preview]}"
+                                           VerticalAlignment="Center" FontSize="11" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource SecondaryFgBrush}" />
+                            </DockPanel>
+                        </Border>
+
+                        <Grid Grid.Row="1" Background="{DynamicResource EditorBgBrush}">
+                            <wv2:WebView2 x:Name="PreviewWebView" />
+                            <TextBox x:Name="FallbackPreviewBox"
+                                     Visibility="Collapsed"
+                                     IsReadOnly="True"
+                                     TextWrapping="Wrap"
+                                     VerticalScrollBarVisibility="Auto"
+                                     Background="{DynamicResource EditorBgBrush}"
+                                     Foreground="{DynamicResource PrimaryFgBrush}"
+                                     FontFamily="{StaticResource MonoFontFamily}"
+                                     Padding="12" />
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <!-- 4. Status Bar with Instant Language Switcher -->
+        <Border Grid.Row="3" Background="{DynamicResource StatusBarBgBrush}" Padding="10,0">
+            <DockPanel LastChildFill="False">
+                <TextBlock x:Name="StatusMessageText" DockPanel.Dock="Left" VerticalAlignment="Center"
+                           Foreground="{DynamicResource StatusBarFgBrush}" FontSize="12"
+                           Text="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Ready]}" />
+
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock x:Name="StatusWikiText" VerticalAlignment="Center" Foreground="{DynamicResource StatusBarFgBrush}" FontSize="12" Margin="12,0" />
+                    <TextBlock x:Name="StatusStatsText" VerticalAlignment="Center" Foreground="{DynamicResource StatusBarFgBrush}" FontSize="12" Margin="12,0" />
+                    <TextBlock x:Name="StatusCaretText" VerticalAlignment="Center" Foreground="{DynamicResource StatusBarFgBrush}" FontSize="12" Margin="12,0" />
+                    <TextBlock Text="UTF-8" VerticalAlignment="Center" Foreground="{DynamicResource StatusBarFgBrush}" FontSize="12" Margin="8,0" />
+
+                    <Border Background="#33FFFFFF" CornerRadius="3" Padding="4,1" Margin="6,0,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="EN" Padding="5,0" FontSize="11" Foreground="{DynamicResource StatusBarFgBrush}" Background="Transparent" BorderThickness="0" Cursor="Hand" Click="SwitchLangEn_Click" />
+                            <TextBlock Text="|" Foreground="{DynamicResource StatusBarFgBrush}" Opacity="0.6" />
+                            <Button Content="简中" Padding="5,0" FontSize="11" Foreground="{DynamicResource StatusBarFgBrush}" Background="Transparent" BorderThickness="0" Cursor="Hand" Click="SwitchLangZh_Click" />
+                            <TextBlock Text="|" Foreground="{DynamicResource StatusBarFgBrush}" Opacity="0.6" />
+                            <Button Content="日本語" Padding="5,0" FontSize="11" Foreground="{DynamicResource StatusBarFgBrush}" Background="Transparent" BorderThickness="0" Cursor="Hand" Click="SwitchLangJa_Click" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,230 @@
+<Window x:Class="WikiDesk.App.Views.PageTemplatesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:i18n="clr-namespace:WikiDesk.Core.I18n;assembly=WikiDesk.Core"
+        Title="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Pt_Title]}"
+        Width="1040" Height="680" MinWidth="780" MinHeight="520"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource WindowBgBrush}"
+        Foreground="{DynamicResource PrimaryFgBrush}"
+        FontFamily="{StaticResource UiFontFamily}">
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TabControl x:Name="ModeTabs" Grid.Row="0" Background="{DynamicResource SurfaceBgBrush}" BorderBrush="{DynamicResource BorderBrushKey}">
+            <!-- TAB 1: Active Local/Editor Tab -->
+            <TabItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Pt_TabLocal]}">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <TextBlock x:Name="LocalSummaryBanner" Grid.Row="0" Margin="0,0,0,8" FontWeight="SemiBold"
+                               Foreground="{DynamicResource PrimaryFgBrush}" />
+
+                    <WrapPanel Grid.Row="1" Margin="0,0,0,10">
+                        <Button Style="{StaticResource PrimaryButtonStyle}" Padding="10,4" Margin="0,0,6,4"
+                                Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Pt_JumpEditor]}"
+                                Click="JumpToLocalCall_Click" />
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Padding="10,4" Margin="0,0,6,4"
+                                Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Pt_OpenInHelper]}"
+                                Click="OpenLocalInHelper_Click" />
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Padding="10,4" Margin="0,0,6,4"
+                                Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Pt_SaveToSnippets]}"
+                                Click="SaveLocalSelectedSnippet_Click" />
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Padding="10,4" Margin="0,0,6,4"
+                                Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Pt_SaveAllSnippets]}"
+                                Click="SaveAllLocalSnippets_Click" />
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Padding="10,4" Margin="0,0,6,4"
+                                Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Pt_CopyList]}"
+                                Click="CopyLocalList_Click" />
+                    </WrapPanel>
+
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="240" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="280" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Unique Templates -->
+                        <Grid Grid.Column="0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Margin="0,0,0,4" FontSize="12" FontWeight="SemiBold"
+                                       Text="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Pt_UniqueHeader]}" />
+                            <ListBox x:Name="LocalUniqueList" Grid.Row="1"
+                                     Background="{DynamicResource EditorBgBrush}"
+                                     Foreground="{DynamicResource PrimaryFgBrush}"
+                                     BorderBrush="{DynamicResource BorderBrushKey}"
+                                     DisplayMemberPath="DisplayLabel"
+                                     SelectionChanged="LocalUniqueList_SelectionChanged" />
+                        </Grid>
+
+                        <!-- All Occurrences -->
+                        <Grid Grid.Column="2">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Margin="0,0,0,4" FontSize="12" FontWeight="SemiBold"
+                                       Text="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Pt_OccurrencesHeader]}" />
+                            <ListBox x:Name="LocalOccurrencesList" Grid.Row="1"
+                                     Background="{DynamicResource EditorBgBrush}"
+                                     Foreground="{DynamicResource PrimaryFgBrush}"
+                                     BorderBrush="{DynamicResource BorderBrushKey}"
+                                     DisplayMemberPath="SummaryDisplay"
+                                     SelectionChanged="LocalOccurrencesList_SelectionChanged"
+                                     MouseDoubleClick="LocalOccurrencesList_MouseDoubleClick" />
+                        </Grid>
+
+                        <!-- Detail View -->
+                        <Grid Grid.Column="4">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Margin="0,0,0,4" FontSize="12" FontWeight="SemiBold"
+                                       Text="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Pt_DetailHeader]}" />
+                            <TextBox x:Name="LocalDetailBox" Grid.Row="1" IsReadOnly="True"
+                                     AcceptsReturn="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                                     FontFamily="{StaticResource MonoFontFamily}" FontSize="12.5"
+                                     Background="{DynamicResource InputBgBrush}"
+                                     Foreground="{DynamicResource PrimaryFgBrush}"
+                                     BorderBrush="{DynamicResource BorderBrushKey}"
+                                     Padding="8" />
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <!-- TAB 2: Remote MediaWiki Page (API) -->
+            <TabItem Header="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Pt_TabRemote]}">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Remote Query Bar -->
+                    <WrapPanel Grid.Row="0" VerticalAlignment="Center" Margin="0,0,0,8">
+                        <TextBlock Text="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Pt_WikiProfile]}" VerticalAlignment="Center" Margin="0,0,6,4" />
+                        <ComboBox x:Name="RemoteProfileCombo" Width="250" Margin="0,0,12,4" />
+
+                        <TextBlock Text="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Pt_RemotePage]}" VerticalAlignment="Center" Margin="0,0,6,4" />
+                        <TextBox x:Name="RemotePageTitleBox" Width="240" Padding="5,4" Margin="0,0,10,4"
+                                 Background="{DynamicResource InputBgBrush}"
+                                 Foreground="{DynamicResource PrimaryFgBrush}"
+                                 BorderBrush="{DynamicResource BorderBrushKey}"
+                                 KeyDown="RemotePageTitleBox_KeyDown" />
+
+                        <Button x:Name="ReadRemoteBtn" Style="{StaticResource PrimaryButtonStyle}" Padding="14,5" Margin="0,0,0,4"
+                                Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Pt_ReadRemoteBtn]}"
+                                Click="ReadRemoteTemplates_Click" />
+                    </WrapPanel>
+
+                    <TextBlock x:Name="RemoteStatusText" Grid.Row="1" Margin="0,0,0,8"
+                               Foreground="{DynamicResource SecondaryFgBrush}"
+                               Text="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Pt_RemoteStatusIdle]}" />
+
+                    <!-- 3-Pane Remote Results -->
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="255" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="265" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- API prop=templates list -->
+                        <Grid Grid.Column="0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Margin="0,0,0,4" FontSize="12" FontWeight="SemiBold"
+                                       Text="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Pt_RemoteTranscluded]}" />
+                            <ListBox x:Name="RemoteApiTemplatesList" Grid.Row="1"
+                                     Background="{DynamicResource EditorBgBrush}"
+                                     Foreground="{DynamicResource PrimaryFgBrush}"
+                                     BorderBrush="{DynamicResource BorderBrushKey}"
+                                     DisplayMemberPath="FullTitle"
+                                     SelectionChanged="RemoteApiTemplatesList_SelectionChanged"
+                                     MouseDoubleClick="RemoteApiTemplatesList_MouseDoubleClick" />
+                        </Grid>
+
+                        <!-- Direct Wikitext Calls on Remote Page -->
+                        <Grid Grid.Column="2">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Margin="0,0,0,4" FontSize="12" FontWeight="SemiBold"
+                                       Text="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Pt_RemoteDirectCalls]}" />
+                            <ListBox x:Name="RemoteDirectCallsList" Grid.Row="1"
+                                     Background="{DynamicResource EditorBgBrush}"
+                                     Foreground="{DynamicResource PrimaryFgBrush}"
+                                     BorderBrush="{DynamicResource BorderBrushKey}"
+                                     DisplayMemberPath="SummaryDisplay"
+                                     SelectionChanged="RemoteDirectCallsList_SelectionChanged" />
+                        </Grid>
+
+                        <!-- Schema & Source Inspector -->
+                        <Grid Grid.Column="4">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Margin="0,0,0,4" FontSize="12" FontWeight="SemiBold"
+                                       Text="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Pt_DetailHeader]}" />
+                            <TextBox x:Name="RemoteDetailBox" Grid.Row="1" IsReadOnly="True"
+                                     AcceptsReturn="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                                     FontFamily="{StaticResource MonoFontFamily}" FontSize="12.5"
+                                     Background="{DynamicResource InputBgBrush}"
+                                     Foreground="{DynamicResource PrimaryFgBrush}"
+                                     BorderBrush="{DynamicResource BorderBrushKey}"
+                                     Padding="8" />
+                        </Grid>
+                    </Grid>
+
+                    <!-- Remote Actions Bar -->
+                    <WrapPanel Grid.Row="3" Margin="0,10,0,0">
+                        <Button x:Name="FetchSchemaBtn" Style="{StaticResource PrimaryButtonStyle}" Padding="12,5" Margin="0,0,8,4"
+                                Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Pt_FetchSchemaBtn]}"
+                                Click="FetchSelectedTemplateSchema_Click" />
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Padding="10,5" Margin="0,0,8,4"
+                                Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Pt_OpenInHelper]}"
+                                Click="OpenRemoteInHelper_Click" />
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Padding="10,5" Margin="0,0,8,4"
+                                Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Pt_OpenTemplateSourceTab]}"
+                                Click="OpenRemoteTemplateSourceInTab_Click" />
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Padding="10,5" Margin="0,0,8,4"
+                                Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Pt_SaveToSnippets]}"
+                                Click="SaveRemoteTemplateSnippet_Click" />
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Padding="10,5" Margin="0,0,8,4"
+                                Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Pt_CopyList]}"
+                                Click="CopyRemoteList_Click" />
+                    </WrapPanel>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Style="{StaticResource SecondaryButtonStyle}" Width="100"
+                    Content="{Binding Source={x:Static i18n:LocalizationService.Instance}, Path=[Imp_Close]}"
+                    Click="Close_Click" />
+        </StackPanel>
+    </Grid>
+</Window>
